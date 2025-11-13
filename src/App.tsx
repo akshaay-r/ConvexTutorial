@@ -1,17 +1,16 @@
 import { useEffect, useState } from "react";
 import { faker } from "@faker-js/faker";
 
-import { useMutation } from "convex/react";
-import { api } from "../convex/_generated/api";
+import { useMutation, useQuery } from "convex/react";
+import { api, internal } from "../convex/_generated/api";
 
 // For demo purposes. In a real app, you'd have real user data.
 const NAME = getOrSetFakeName();
 
 export default function App() {
-  const messages = [
-    { _id: "1", user: "Alice", body: "Good morning!" },
-    { _id: "2", user: NAME, body: "Beautiful sunrise today" },
-  ];
+  const [nameFilter, setNameFilter] = useState("");
+  const messages = useQuery(api.chat.getMessages, { nameFilter });
+
   // TODO: Add mutation hook here.
   const sendMessage = useMutation(api.chat.sendMessage);
 
@@ -31,6 +30,15 @@ export default function App() {
         <p>
           Connected as <strong>{NAME}</strong>
         </p>
+        <div className="name-filter">
+          <input
+            type="text"
+            placeholder="Filter by name"
+            value={nameFilter}
+            className="filter-input"
+            onChange={(e) => setNameFilter(e.target.value)}
+          />
+        </div>
       </header>
       {messages?.map((message) => (
         <article
